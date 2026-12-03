@@ -4,12 +4,12 @@
 #----------------------------------#
 # Cores
 #----------------------------------#
-RED=$(tput setaf 1)
-GREEN=$(tput setaf 2)
-YELLOW=$(tput setaf 3)
-CYAN=$(tput setaf 6)
-B=$(tput bold)
-RESET=$(tput sgr0)
+RED=$'\033[31m'
+GREEN=$'\033[32m'
+YELLOW=$'\033[33m'
+CYAN=$'\033[36m'
+B=$'\033[1m'
+RESET=$'\033[0m'
 
 #####################################
 #----------------------------------#
@@ -200,5 +200,5 @@ print_header "Build environment ready"
 # Build
 #----------------------------------#
 echo "${RED}Starting build...${RESET}"
-# brunch sapphire user || error_exit "Brunch failed"
+brunch sapphire user || error_exit "Brunch failed"
 # upload
