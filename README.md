@@ -1,6 +1,6 @@
 ### Script automatizado
 ```
-curl -fsSL https://raw.githubusercontent.com/WhoFoss/LOSMG/refs/heads/Lineage-23.2/LineageOS/los23.sh | bash
+curl -fsSL https://raw.githubusercontent.com/WhoFoss/LOSMG/refs/heads/Lineage-23.2/LineageOS/who.sh | bash
 ```
 
 ### Gofile upload
