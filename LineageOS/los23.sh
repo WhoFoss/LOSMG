@@ -146,14 +146,21 @@ setup_lineage_dir() {
 }; setup_lineage_dir
 echo -e "${YELLOW}Starting LineageOS 23.2 build script...${RESET}"
 
+#####################################
 #----------------------------------#
-# Repository Initialization
+# Inicialização do Repositório
 #----------------------------------#
-echo "${CYAN}Initializing repo...${RESET}"
-repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --git-lfs --depth=1 || error_exit "Repo init failed"
-print_header "Repo init success"
 
-clone_repo "https://github.com//WF-DT-Sapphire/local_manifests_sapphire" "whofoss16" ".repo/local_manifests"
+# Inicializa o repo com o manifest base do LineageOS 23.2.
+echo "${CYAN}Iniciando o repo...${RESET}"
+repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --git-lfs --depth=1 || error_exit "Falha no repo init"
+print_header "Repo init concluído"
+
+#----------------------------------#
+# Local Manifests
+#----------------------------------#
+# Clona o local manifest do sapphire (branch whofoss16) em .repo/local_manifests.
+clone_repo "https://github.com/WF-DT-Sapphire/local_manifests_sapphire" "whofoss16" ".repo/local_manifests"
 
 #----------------------------------#
 # Repository Synchronization
