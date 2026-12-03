@@ -1,0 +1,187 @@
+#!/usr/bin/env bash
+
+#####################################
+#----------------------------------#
+# Cores
+#----------------------------------#
+RED=$'\033[0;31m'
+GREEN=$'\033[0;32m'
+YELLOW=$'\033[1;33m'
+CYAN=$'\033[0;36m'
+B=$'\033[1m'
+RESET=$'\033[0m'
+
+#####################################
+#----------------------------------#
+# Setup do Terminal
+#----------------------------------#
+tput civis              # esconde o cursor
+trap 'tput cnorm' EXIT  # restaura ao sair
+
+#####################################
+#----------------------------------#
+# Funções Auxiliares
+#----------------------------------#
+
+# Imprime mensagem de erro formatada com timestamp e encerra o script.
+error_exit() {
+    local message="$1"
+    local exit_code="${2:-1}"
+    local timestamp=$(date '+%Y-%m-%d %H:%M:%S')
+    echo "${RED}${timestamp} - ${message}${RESET}" >&2
+    exit "$exit_code"
+}
+
+# Imprime a mensagem
+print_header()
+{
+    echo "${3:-$B}>>>${RESET} ${1}"
+}
+
+# Clona (ou reclona) um repositório git raso em um diretório de destino.
+clone_repo()
+{
+    local repo_url=$1
+    local branch=$2
+    local dest=$3
+
+    echo "${CYAN}Cloning $dest...${RESET}"
+
+    [ -d "$dest" ] && rm -rf "$dest"
+
+    git clone --depth 1 -b "$branch" "$repo_url" "$dest" || error_exit "Failed to clone $dest"
+
+    print_header "${dest} clone success" "$YELLOW"
+}
+
+# Clona um repositório de HAL, sobrescrevendo o path caso já exista.
+clone_hal()
+{
+    local url=$1
+    local path=$2
+    local branch=$3
+    rm -rf "$path"
+    git clone --depth 1 -b "$branch" "$url" "$path" || error_exit "Failed to clone HAL $path"
+}
+
+# Adiciona um pacote ao device.mk do sapphire, sem duplicar.
+add_to_device_mk()
+{
+    local package=$1
+    local device_mk="device/xiaomi/sapphire/device.mk"
+
+    [ -f "$device_mk" ] || { echo "${YELLOW}device.mk not found, skipping $package addition${RESET}"; return; }
+
+    if grep -q "^PRODUCT_PACKAGES += $package$" "$device_mk"; then
+        echo "${YELLOW}$package already exists in device.mk${RESET}"
+    else
+        echo "PRODUCT_PACKAGES += $package" >> "$device_mk"
+        print_header "$package added to device.mk"
+    fi
+}
+
+# Localiza a ROM mais recente, gera o SHA256 e envia para o GoFile.
+upload() {
+    local build_dir="out/target/product/sapphire"
+    local gofile_script="${TARGET_DIR}/gofile"
+    local rom_path boot_path rom_name rom_size rom_sha256
+    local boot_sha256 rom_output boot_output rom_url boot_url
+
+    [ -d "$build_dir" ] || { echo "${RED}Build dir não existe: $build_dir${RESET}"; return 1; }
+    [ -x "$gofile_script" ] || { echo "${RED}gofile não executável: $gofile_script${RESET}"; return 1; }
+
+    ### Localiza os arquivos
+    rom_path=$(ls -t "$build_dir"/lineage-23.2-*sapphire*.zip 2>/dev/null | head -n1)
+    boot_path="$build_dir/init_boot.img"
+
+    [ -z "$rom_path" ] && { echo "${YELLOW}ROM não encontrada em $build_dir${RESET}"; return 1; }
+    [ -f "$boot_path" ] || { echo "${YELLOW}init_boot.img não encontrado: $boot_path${RESET}"; return 1; }
+
+    ### Metadados da ROM
+    rom_name=${rom_path##*/}
+    rom_size=$(du -h "$rom_path" | cut -f1)
+    rom_sha256=$(sha256sum "$rom_path" | cut -d' ' -f1)
+    echo "$rom_sha256 $rom_name" > "${rom_path}.sha256"
+
+    ### Metadados do init_boot
+    boot_sha256=$(sha256sum "$boot_path" | cut -d' ' -f1)
+    echo "$boot_sha256 init_boot.img" > "${boot_path}.sha256"
+
+    #### Upload ROM
+    rom_output=$("$gofile_script" "$rom_path" 2>&1) \
+        || { echo "${RED}Upload da ROM falhou:\n$rom_output${RESET}"; return 1; }
+    rom_url=$(grep -oP 'https?://[^\s]+' <<< "$rom_output" | head -n1)
+
+    #### Upload init_boot
+    boot_output=$("$gofile_script" "$boot_path" 2>&1) \
+        || { echo "${RED}Upload do init_boot falhou:\n$boot_output${RESET}"; return 1; }
+    boot_url=$(grep -oP 'https?://[^\s]+' <<< "$boot_output" | head -n1)
+
+    #### Resumo
+    echo "${CYAN}ROM:${RESET} ${rom_name} (${rom_size})"
+    [ -n "$rom_url" ] && echo "${CYAN}Link ROM:${RESET} $rom_url"
+    echo "${CYAN}SHA256 ROM:${RESET} $rom_sha256"
+    echo
+    echo "${CYAN}init_boot:${RESET} init_boot.img"
+    [ -n "$boot_url" ] && echo "${CYAN}Link Boot:${RESET} $boot_url"
+    echo "${CYAN}SHA256 init_boot:${RESET} $boot_sha256"
+
+    [ -n "$rom_url" ] && [ -n "$boot_url" ]
+}
+
+
+#------------------------------------------------------------------------------------------------#
+# Começa aqui 
+#------------------------------------------------------------------------------------------------#
+# Dei uma pequena melhorada nessa função. o intuito é diminuir as funções inúteis - 29/09/2026
+#------------------------------------------------------------------------------------------------#
+setup_lineage_dir() {
+    LINEAGE_DIR="LOSMG"
+    TARGET_DIR="$HOME/$LINEAGE_DIR"
+
+    [ "$PWD" = "$TARGET_DIR" ] && return
+
+    mkdir -p "$TARGET_DIR" || error_exit "Failed to create $TARGET_DIR"
+    cd "$TARGET_DIR" || error_exit "Failed to cd to $TARGET_DIR"
+}; setup_lineage_dir
+echo -e "${YELLOW}Starting LineageOS 23.2 build script...${RESET}"
+
+#----------------------------------#
+# Repository Initialization
+#----------------------------------#
+echo "${CYAN}Initializing repo...${RESET}"
+repo init -u https://github.com/LineageOS/android.git -b lineage-23.2 --git-lfs --depth=1 || error_exit "Repo init failed"
+print_header "Repo init success"
+
+clone_repo "https://github.com//WF-DT-Sapphire/local_manifests_sapphire" "whofoss16" ".repo/local_manifests"
+
+#----------------------------------#
+# Repository Synchronization
+#----------------------------------#
+clear; echo "${CYAN}Syncing full repo...${RESET}"
+repo sync -c -j14 --force-sync --no-clone-bundle --no-tags --optimized-fetch --prune
+print_header "Repo sync success"
+
+#----------------------------------#
+# Coisas que voce não precisa saber
+#----------------------------------#
+gofile_install
+
+#----------------------------------#
+# Build Environment Setup
+#----------------------------------#
+clear; echo "${CYAN}Setting up build environment...${RESET}"
+source build/envsetup.sh
+export BUILD_USERNAME=WhoFoss
+export BUILD_HOSTNAME=LineageOS-23.2
+export SKIP_ABI_CHECKS=true
+export WITH_GMS=true
+mkdir -p out/target/product/sapphire/obj/KERNEL_OBJ/usr
+print_header "Build environment ready"
+
+#----------------------------------#
+# Build
+#----------------------------------#
+echo "${RED}Starting build...${RESET}"
+brunch sapphire user || error_exit "Brunch failed"
+# upload
