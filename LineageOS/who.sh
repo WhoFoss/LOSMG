@@ -159,7 +159,7 @@ clone_repo "https://github.com/WF-DT-Sapphire/local_manifests_sapphire" "sapphir
 # Repository Synchronization
 #----------------------------------#
 clear; echo "${CYAN}Syncing full repo...${RESET}"
-repo sync -c -j14 --force-sync --no-clone-bundle --no-tags --optimized-fetch --prune
+repo sync -c -j15 --force-sync --no-clone-bundle --no-tags --optimized-fetch --prune
 print_header "Repo sync success"
 
 # ========================================
@@ -192,7 +192,6 @@ export BUILD_USERNAME=WhoFoss
 export BUILD_HOSTNAME=LineageOS-23.2
 export SKIP_ABI_CHECKS=true
 export WITH_GMS=true
-mkdir -p out/target/product/sapphire/obj/KERNEL_OBJ/usr
 print_header "Build environment ready"
 
 #----------------------------------#
@@ -200,4 +199,4 @@ print_header "Build environment ready"
 #----------------------------------#
 echo -e "${RED}Starting build...${RESET}"
 brunch sapphire user || error_exit "Brunch failed"
-# upload
+upload
