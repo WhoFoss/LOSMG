@@ -211,18 +211,15 @@ add_to_device_mk Titanium
 add_to_device_mk Gramophone
 print_header "Prebuilt apps ready"
 
-# Instala o script de upload do GoFile e cria o alias "gofile" no bashrc.
 gofile_install()
 {
-echo -e "${CYAN}Installing gofile upload tool...${RESET}"
-wget -q https://raw.githubusercontent.com/kenway214/GoFile-Upload-Script/master/upload.sh \
-    -O ~/LOSMG24/gofile && chmod +x ~/LOSMG24/gofile
-if ! grep -q 'alias gofile' ~/.bashrc; then
-    echo 'alias gofile="~/LOSMG24/gofile"' >> ~/.bashrc
-fi
-source ~/.bashrc 2>/dev/null || true
- print_header "gofile installed"
-}
+    echo -e "${YELLOW}Installing gofile upload tool...${RESET}"
+    wget -q https://raw.githubusercontent.com/kenway214/GoFile-Upload-Script/master/upload.sh \
+        -O "$TARGET_DIR/gofile" && chmod +x "$TARGET_DIR/gofile" || error_exit "Failed to install gofile"
+
+    grep -q 'alias gofile' ~/.bashrc || echo "alias gofile=\"$TARGET_DIR/gofile\"" >> ~/.bashrc
+}; gofile_install
+
 
 #----------------------------------#
 # Coisas que voce não precisa saber
@@ -232,7 +229,6 @@ patch_version_mk
 spoof24
 patch_ime_navbar
 patch_gramophone
-gofile_install
 
 #========================================
 # Build Environment Setup
