@@ -208,5 +208,5 @@ print_header "Build environment ready"
 # Build
 #----------------------------------#
 echo -e "${RED}Starting build...${RESET}"
-# brunch sapphire user || error_exit "Brunch failed"
-# upload
+brunch sapphire user || error_exit "Brunch failed"
+upload
