@@ -193,13 +193,9 @@ add_to_device_mk Gramophone
 print_header "Prebuilt apps ready"
 
 #----------------------------------#
-# Coisas que voce não precisa saber
-#----------------------------------#
-gofile_install
-
-#----------------------------------#
 # Build Environment Setup
 #----------------------------------#
+gofile_install
 clear; echo "${CYAN}Setting up build environment...${RESET}"
 source build/envsetup.sh
 export BUILD_USERNAME=WhoFoss
