@@ -80,56 +80,6 @@ add_to_device_mk()
     fi
 }
 
-# Localiza a ROM mais recente, gera o SHA256 e envia para o GoFile.
-upload() {
-    local build_dir="out/target/product/sapphire"
-    local gofile_script="${TARGET_DIR}/gofile"
-    local rom_path boot_path rom_name rom_size rom_sha256
-    local boot_sha256 rom_output boot_output rom_url boot_url
-
-    [ -d "$build_dir" ] || { echo "${RED}Build dir não existe: $build_dir${RESET}"; return 1; }
-    [ -x "$gofile_script" ] || { echo "${RED}gofile não executável: $gofile_script${RESET}"; return 1; }
-
-    ### Localiza os arquivos
-    rom_path=$(ls -t "$build_dir"/lineage-23.2-*sapphire*.zip 2>/dev/null | head -n1)
-    boot_path="$build_dir/init_boot.img"
-
-    [ -z "$rom_path" ] && { echo "${YELLOW}ROM não encontrada em $build_dir${RESET}"; return 1; }
-    [ -f "$boot_path" ] || { echo "${YELLOW}init_boot.img não encontrado: $boot_path${RESET}"; return 1; }
-
-    ### Metadados da ROM
-    rom_name=${rom_path##*/}
-    rom_size=$(du -h "$rom_path" | cut -f1)
-    rom_sha256=$(sha256sum "$rom_path" | cut -d' ' -f1)
-    echo "$rom_sha256 $rom_name" > "${rom_path}.sha256"
-
-    ### Metadados do init_boot
-    boot_sha256=$(sha256sum "$boot_path" | cut -d' ' -f1)
-    echo "$boot_sha256 init_boot.img" > "${boot_path}.sha256"
-
-    #### Upload ROM
-    rom_output=$("$gofile_script" "$rom_path" 2>&1) \
-        || { echo "${RED}Upload da ROM falhou:\n$rom_output${RESET}"; return 1; }
-    rom_url=$(grep -oP 'https?://[^\s]+' <<< "$rom_output" | head -n1)
-
-    #### Upload init_boot
-    boot_output=$("$gofile_script" "$boot_path" 2>&1) \
-        || { echo "${RED}Upload do init_boot falhou:\n$boot_output${RESET}"; return 1; }
-    boot_url=$(grep -oP 'https?://[^\s]+' <<< "$boot_output" | head -n1)
-
-    #### Resumo
-    echo "${CYAN}ROM:${RESET} ${rom_name} (${rom_size})"
-    [ -n "$rom_url" ] && echo "${CYAN}Link ROM:${RESET} $rom_url"
-    echo "${CYAN}SHA256 ROM:${RESET} $rom_sha256"
-    echo
-    echo "${CYAN}init_boot:${RESET} init_boot.img"
-    [ -n "$boot_url" ] && echo "${CYAN}Link Boot:${RESET} $boot_url"
-    echo "${CYAN}SHA256 init_boot:${RESET} $boot_sha256"
-
-    [ -n "$rom_url" ] && [ -n "$boot_url" ]
-}
-
-
 #------------------------------------------------------------------------------------------------#
 # Começa aqui 
 #------------------------------------------------------------------------------------------------#
@@ -192,10 +142,72 @@ add_to_device_mk Titanium
 add_to_device_mk Gramophone
 print_header "Prebuilt apps ready"
 
+#------------------------------------------------------------------------------------------------#
+# Instala o script de upload do GoFile e cria o alias "gofile" no bashrc.
+#------------------------------------------------------------------------------------------------#
+gofile_install()
+{
+    echo -e "${YELLOW}Installing gofile upload tool...${RESET}"
+    wget -q https://raw.githubusercontent.com/kenway214/GoFile-Upload-Script/master/upload.sh \
+        -O "$TARGET_DIR/gofile" && chmod +x "$TARGET_DIR/gofile" || error_exit "Failed to install gofile"
+
+    grep -q 'alias gofile' ~/.bashrc || echo "alias gofile=\"$TARGET_DIR/gofile\"" >> ~/.bashrc
+}; gofile_install
+
+
+# Localiza a ROM mais recente, gera o SHA256 e envia para o GoFile.
+upload() {
+    local build_dir="out/target/product/sapphire"
+    local gofile_script="${TARGET_DIR}/gofile"
+    local rom_path boot_path rom_name rom_size rom_sha256
+    local boot_sha256 rom_output boot_output rom_url boot_url
+
+    [ -d "$build_dir" ] || { echo "${RED}Build dir não existe: $build_dir${RESET}"; return 1; }
+    [ -x "$gofile_script" ] || { echo "${RED}gofile não executável: $gofile_script${RESET}"; return 1; }
+
+    ### Localiza os arquivos
+    rom_path=$(ls -t "$build_dir"/lineage-23.2-*sapphire*.zip 2>/dev/null | head -n1)
+    boot_path="$build_dir/init_boot.img"
+
+    [ -z "$rom_path" ] && { echo "${YELLOW}ROM não encontrada em $build_dir${RESET}"; return 1; }
+    [ -f "$boot_path" ] || { echo "${YELLOW}init_boot.img não encontrado: $boot_path${RESET}"; return 1; }
+
+    ### Metadados da ROM
+    rom_name=${rom_path##*/}
+    rom_size=$(du -h "$rom_path" | cut -f1)
+    rom_sha256=$(sha256sum "$rom_path" | cut -d' ' -f1)
+    echo "$rom_sha256 $rom_name" > "${rom_path}.sha256"
+
+    ### Metadados do init_boot
+    boot_sha256=$(sha256sum "$boot_path" | cut -d' ' -f1)
+    echo "$boot_sha256 init_boot.img" > "${boot_path}.sha256"
+
+    #### Upload ROM
+    rom_output=$("$gofile_script" "$rom_path" 2>&1) \
+        || { echo "${RED}Upload da ROM falhou:\n$rom_output${RESET}"; return 1; }
+    rom_url=$(grep -oP 'https?://[^\s]+' <<< "$rom_output" | head -n1)
+
+    #### Upload init_boot
+    boot_output=$("$gofile_script" "$boot_path" 2>&1) \
+        || { echo "${RED}Upload do init_boot falhou:\n$boot_output${RESET}"; return 1; }
+    boot_url=$(grep -oP 'https?://[^\s]+' <<< "$boot_output" | head -n1)
+
+    #### Resumo
+    echo "${CYAN}ROM:${RESET} ${rom_name} (${rom_size})"
+    [ -n "$rom_url" ] && echo "${CYAN}Link ROM:${RESET} $rom_url"
+    echo "${CYAN}SHA256 ROM:${RESET} $rom_sha256"
+    echo
+    echo "${CYAN}init_boot:${RESET} init_boot.img"
+    [ -n "$boot_url" ] && echo "${CYAN}Link Boot:${RESET} $boot_url"
+    echo "${CYAN}SHA256 init_boot:${RESET} $boot_sha256"
+
+    [ -n "$rom_url" ] && [ -n "$boot_url" ]
+}
+
+
 #----------------------------------#
 # Build Environment Setup
 #----------------------------------#
-gofile_install
 clear; echo "${CYAN}Setting up build environment...${RESET}"
 source build/envsetup.sh
 export BUILD_USERNAME=WhoFoss
