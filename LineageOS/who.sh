@@ -162,8 +162,8 @@ upload() {
     local rom_path boot_path rom_name rom_size rom_sha256
     local boot_sha256 rom_output boot_output rom_url boot_url
 
-    [ -d "$build_dir" ] || { echo "${RED}Build dir não existe: $build_dir${RESET}"; return 1; }
-    [ -x "$gofile_script" ] || { echo "${RED}gofile não executável: $gofile_script${RESET}"; return 1; }
+    [ -d "$build_dir" ] || { echo -e "${RED}Build dir não existe: $build_dir${RESET}"; return 1; }
+    [ -x "$gofile_script" ] || { echo -e "${RED}gofile não executável: $gofile_script${RESET}"; return 1; }
 
     ### Localiza os arquivos
     rom_path=$(ls -t "$build_dir"/lineage-23.2-*sapphire*.zip 2>/dev/null | head -n1)
@@ -176,30 +176,30 @@ upload() {
     rom_name=${rom_path##*/}
     rom_size=$(du -h "$rom_path" | cut -f1)
     rom_sha256=$(sha256sum "$rom_path" | cut -d' ' -f1)
-    echo "$rom_sha256 $rom_name" > "${rom_path}.sha256"
+    echo -e "$rom_sha256 $rom_name" > "${rom_path}.sha256"
 
     ### Metadados do init_boot
     boot_sha256=$(sha256sum "$boot_path" | cut -d' ' -f1)
-    echo "$boot_sha256 init_boot.img" > "${boot_path}.sha256"
+    echo -e "$boot_sha256 init_boot.img" > "${boot_path}.sha256"
 
     #### Upload ROM
     rom_output=$("$gofile_script" "$rom_path" 2>&1) \
-        || { echo "${RED}Upload da ROM falhou:\n$rom_output${RESET}"; return 1; }
+        || { echo -e "${RED}Upload da ROM falhou:\n$rom_output${RESET}"; return 1; }
     rom_url=$(grep -oP 'https?://[^\s]+' <<< "$rom_output" | head -n1)
 
     #### Upload init_boot
     boot_output=$("$gofile_script" "$boot_path" 2>&1) \
-        || { echo "${RED}Upload do init_boot falhou:\n$boot_output${RESET}"; return 1; }
+        || { echo -e "${RED}Upload do init_boot falhou:\n$boot_output${RESET}"; return 1; }
     boot_url=$(grep -oP 'https?://[^\s]+' <<< "$boot_output" | head -n1)
 
     #### Resumo
-    echo "${CYAN}ROM:${RESET} ${rom_name} (${rom_size})"
-    [ -n "$rom_url" ] && echo "${CYAN}Link ROM:${RESET} $rom_url"
-    echo "${CYAN}SHA256 ROM:${RESET} $rom_sha256"
+    echo -e "${CYAN}ROM:${RESET} ${rom_name} (${rom_size})"
+    [ -n "$rom_url" ] && echo -e "${CYAN}Link ROM:${RESET} $rom_url"
+    echo -e "${CYAN}SHA256 ROM:${RESET} $rom_sha256"
     echo
-    echo "${CYAN}init_boot:${RESET} init_boot.img"
-    [ -n "$boot_url" ] && echo "${CYAN}Link Boot:${RESET} $boot_url"
-    echo "${CYAN}SHA256 init_boot:${RESET} $boot_sha256"
+    echo -e "${CYAN}init_boot:${RESET} init_boot.img"
+    [ -n "$boot_url" ] && echo -e "${CYAN}Link Boot:${RESET} $boot_url"
+    echo -e "${CYAN}SHA256 init_boot:${RESET} $boot_sha256"
 
     [ -n "$rom_url" ] && [ -n "$boot_url" ]
 }
@@ -220,5 +220,4 @@ print_header "Build environment ready"
 # Build
 #----------------------------------#
 echo -e "${RED}Starting build...${RESET}"
-brunch sapphire user || error_exit "Brunch failed"
-upload
+#brunch sapphire user || error_exit "Brunch failed"
