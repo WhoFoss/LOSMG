@@ -113,6 +113,22 @@ repo sync -c -j15 --force-sync --no-clone-bundle --no-tags --optimized-fetch --p
 print_header "Repo sync success"
 
 # ========================================
+# Qualcomm HALs
+# Clone the required SM6225 hardware components
+# ========================================
+clear; echo "${CYAN}Cloning HALs for SM6225...${RESET}"
+clone_hal "https://github.com/WF-DT-Sapphire/android_hardware_qcom-caf_common.git" "hardware/qcom-caf/common" "lineage-23.2"
+clone_hal "https://github.com/WF-DT-Sapphire/vendor_qcom_opensource_agm.git" "hardware/qcom-caf/sm6225/audio/agm" "lineage-23.2-caf-sm6225"
+clone_hal "https://github.com/WF-DT-Sapphire/vendor_qcom_opensource_arpal-lx.git" "hardware/qcom-caf/sm6225/audio/pal" "lineage-23.2-caf-sm6225"
+clone_hal "https://github.com/WF-DT-Sapphire/vendor_qcom_opensource_data-ipa-cfg-mgr.git" "hardware/qcom-caf/sm6225/data-ipa-cfg-mgr" "lineage-23.2-caf-sm6225"
+clone_hal "https://github.com/WF-DT-Sapphire/vendor_qcom_opensource_dataipa.git" "hardware/qcom-caf/sm6225/dataipa" "lineage-23.2-caf-sm6225"
+clone_hal "https://github.com/WF-DT-Sapphire/hardware_qcom_display.git" "hardware/qcom-caf/sm6225/display" "lineage-22.0-caf-sm6225"
+clone_hal "https://github.com/WF-DT-Sapphire/hardware_qcom_media.git" "hardware/qcom-caf/sm6225/media" "lineage-23.2-caf-sm6225"
+clone_hal "https://github.com/WF-DT-Sapphire/hardware_qcom_audio.git" "hardware/qcom-caf/sm6225/audio/primary-hal" "lineage-22.0-caf-sm6225"
+clone_hal "https://github.com/WF-DT-Sapphire/device_qcom_sepolicy_vndr.git" "device/qcom/sepolicy_vndr/sm6225" "lineage-23.2-caf-sm6225"
+print_header "HALs cloned"
+
+# ========================================
 # Prebuilt apps 
 # ========================================
 clear; echo "${CYAN}Cloning prebuilt apps...${RESET}"
