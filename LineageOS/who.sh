@@ -128,20 +128,6 @@ clone_hal "https://github.com/WF-DT-Sapphire/hardware_qcom_audio.git" "hardware/
 clone_hal "https://github.com/WF-DT-Sapphire/device_qcom_sepolicy_vndr.git" "device/qcom/sepolicy_vndr/sm6225" "lineage-23.2-caf-sm6225"
 print_header "HALs cloned"
 
-# ========================================
-# Prebuilt apps 
-# ========================================
-clear; echo "${CYAN}Cloning prebuilt apps...${RESET}"
-clone_repo "https://github.com/WF-DT-Sapphire/packages_apps_Gramophone.git" "main" "packages/apps/Gramophone"
-clone_repo "https://github.com/WF-DT-Sapphire/packages_apps_Titanium.git" "main" "packages/apps/Titanium"
-
-bash packages/apps/Gramophone/download.sh
-bash packages/apps/Titanium/download.sh
-
-add_to_device_mk Titanium
-add_to_device_mk Gramophone
-print_header "Prebuilt apps ready"
-
 #------------------------------------------------------------------------------------------------#
 # Instala o script de upload do GoFile e cria o alias "gofile" no bashrc.
 #------------------------------------------------------------------------------------------------#
