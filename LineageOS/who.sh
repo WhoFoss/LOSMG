@@ -128,18 +128,6 @@ clone_hal "https://github.com/WF-DT-Sapphire/hardware_qcom_audio.git" "hardware/
 clone_hal "https://github.com/WF-DT-Sapphire/device_qcom_sepolicy_vndr.git" "device/qcom/sepolicy_vndr/sm6225" "lineage-23.2-caf-sm6225"
 print_header "HALs cloned"
 
-#------------------------------------------------------------------------------------------------#
-# Instala o script de upload do GoFile e cria o alias "gofile" no bashrc.
-#------------------------------------------------------------------------------------------------#
-gofile_install()
-{
-    echo -e "${YELLOW}Installing gofile upload tool...${RESET}"
-    wget -q https://raw.githubusercontent.com/kenway214/GoFile-Upload-Script/master/upload.sh \
-        -O "$TARGET_DIR/gofile" && chmod +x "$TARGET_DIR/gofile" || error_exit "Failed to install gofile"
-
-    grep -q 'alias gofile' ~/.bashrc || echo "alias gofile=\"$TARGET_DIR/gofile\"" >> ~/.bashrc
-}; gofile_install
-
 
 # Localiza a ROM mais recente, gera o SHA256 e envia para o GoFile.
 upload() {
@@ -148,8 +136,15 @@ upload() {
     local rom_path boot_path rom_name rom_size rom_sha256
     local boot_sha256 rom_output boot_output rom_url boot_url
 
+    # Instala o gofile se ainda não existir
+    if [ ! -x "$gofile_script" ]; then
+        echo -e "${YELLOW}Installing gofile upload tool...${RESET}"
+        wget -q https://raw.githubusercontent.com/kenway214/GoFile-Upload-Script/master/upload.sh \
+            -O "$gofile_script" && chmod +x "$gofile_script" || { echo -e "${RED}Failed to install gofile${RESET}"; return 1; }
+        grep -q 'alias gofile' ~/.bashrc || echo "alias gofile=\"$gofile_script\"" >> ~/.bashrc
+    fi
+
     [ -d "$build_dir" ] || { echo -e "${RED}Build dir não existe: $build_dir${RESET}"; return 1; }
-    [ -x "$gofile_script" ] || { echo -e "${RED}gofile não executável: $gofile_script${RESET}"; return 1; }
 
     ### Localiza os arquivos
     rom_path=$(ls -t "$build_dir"/lineage-23.2-*sapphire*.zip 2>/dev/null | head -n1)
@@ -189,7 +184,6 @@ upload() {
 
     [ -n "$rom_url" ] && [ -n "$boot_url" ]
 }
-
 
 #----------------------------------#
 # Build Environment Setup
