@@ -96,6 +96,13 @@ setup_lineage_dir() {
 }; setup_lineage_dir
 echo -e "${YELLOW}Starting LineageOS 23.2 build script...${RESET}"
 
+## GIT CONFIG USER
+git config --global user.name "whofoss"
+git config --global user.email "whofoss@users.noreply.github.com"
+git config --global init.defaultBranch main
+git config --global pull.rebase false
+git config --global color.ui auto
+
 #----------------------------------#
 # Repository Initialization
 #----------------------------------#
