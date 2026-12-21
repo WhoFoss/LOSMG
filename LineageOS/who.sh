@@ -128,6 +128,13 @@ clone_hal "https://github.com/WF-DT-Sapphire/hardware_qcom_audio.git" "hardware/
 clone_hal "https://github.com/WF-DT-Sapphire/device_qcom_sepolicy_vndr.git" "device/qcom/sepolicy_vndr/sm6225" "lineage-23.2-caf-sm6225"
 print_header "HALs cloned"
 
+# ========================================
+# Prebuilt apps 
+# ========================================
+clear; echo "${CYAN}Cloning prebuilt apps...${RESET}"
+clone_repo "https://github.com/WF-DT-Sapphire/packages_apps_Gramophone.git" "main" "packages/apps/Gramophone"
+bash packages/apps/Gramophone/download.sh
+curl -fsSL https://gist.githubusercontent.com/WhoFoss/a7bb616ae380c2f77f04bb4a20ece150/raw/setup_vanadium.sh | bash
 
 # Localiza a ROM mais recente, gera o SHA256 e envia para o GoFile.
 upload() {
