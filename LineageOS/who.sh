@@ -134,7 +134,9 @@ print_header "HALs cloned"
 clear; echo "${CYAN}Cloning prebuilt apps...${RESET}"
 clone_repo "https://github.com/WF-DT-Sapphire/packages_apps_Gramophone.git" "main" "packages/apps/Gramophone"
 bash packages/apps/Gramophone/download.sh
+add_to_device_mk Gramophone
 curl -fsSL https://gist.githubusercontent.com/WhoFoss/a7bb616ae380c2f77f04bb4a20ece150/raw/setup_vanadium.sh | bash
+print_header "Prebuilt apps ready"
 
 # Localiza a ROM mais recente, gera o SHA256 e envia para o GoFile.
 upload() {
