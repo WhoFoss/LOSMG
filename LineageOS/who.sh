@@ -97,7 +97,7 @@ setup_lineage_dir() {
 echo -e "${YELLOW}Starting LineageOS 23.2 build script...${RESET}"
 
 ## GIT CONFIG USER
-git config --global user.name "whofoss"
+git config --global user.name "WhoFoss"
 git config --global user.email "whofoss@users.noreply.github.com"
 git config --global init.defaultBranch main
 git config --global pull.rebase false
@@ -216,5 +216,5 @@ print_header "Build environment ready"
 # Build
 #----------------------------------#
 echo -e "${RED}Starting build...${RESET}"
-brunch sapphire user || error_exit "Brunch failed"
-upload
+#brunch sapphire user || error_exit "Brunch failed"
+#upload
