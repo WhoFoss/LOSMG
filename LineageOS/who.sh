@@ -146,9 +146,20 @@ curl -fsSL https://gist.githubusercontent.com/WhoFoss/a7bb616ae380c2f77f04bb4a20
 print_header "Prebuilt apps ready"
 
 # Localiza a ROM mais recente, gera o SHA256 e envia para o GoFile.
-upload() {
-    local build_dir="out/target/product/sapphire"
-    local gofile_script="${TARGET_DIR}/gofile"
+upload()
+{
+    local top="${LOSMG:-}"
+    if [ -z "$top" ]; then
+        top="$(cd "$(dirname "${BASH_SOURCE[0]:-}")" && pwd)" || return 1
+        while [ "$top" != "/" ] && [ ! -f "$top/build/envsetup.sh" ]; do
+            top="$(dirname "$top")"
+        done
+    fi
+    [ -f "$top/build/envsetup.sh" ] || { echo "ERRO: raiz da árvore não encontrada" >&2; return 1; }
+
+    local RED='\033[0;31m' YELLOW='\033[1;33m' CYAN='\033[0;36m' RESET='\033[0m'
+    local build_dir="$top/out/target/product/sapphire"
+    local gofile_script="${TARGET_DIR:-$top}/gofile"
     local rom_path boot_path rom_name rom_size rom_sha256
     local boot_sha256 rom_output boot_output rom_url boot_url
 
@@ -166,18 +177,18 @@ upload() {
     rom_path=$(ls -t "$build_dir"/lineage-23.2-*sapphire*.zip 2>/dev/null | head -n1)
     boot_path="$build_dir/init_boot.img"
 
-    [ -z "$rom_path" ] && { echo "${YELLOW}ROM não encontrada em $build_dir${RESET}"; return 1; }
-    [ -f "$boot_path" ] || { echo "${YELLOW}init_boot.img não encontrado: $boot_path${RESET}"; return 1; }
+    [ -z "$rom_path" ] && { echo -e "${YELLOW}ROM não encontrada em $build_dir${RESET}"; return 1; }
+    [ -f "$boot_path" ] || { echo -e "${YELLOW}init_boot.img não encontrado: $boot_path${RESET}"; return 1; }
 
     ### Metadados da ROM
     rom_name=${rom_path##*/}
     rom_size=$(du -h "$rom_path" | cut -f1)
     rom_sha256=$(sha256sum "$rom_path" | cut -d' ' -f1)
-    echo -e "$rom_sha256 $rom_name" > "${rom_path}.sha256"
+    echo "$rom_sha256  $rom_name" > "${rom_path}.sha256"
 
     ### Metadados do init_boot
     boot_sha256=$(sha256sum "$boot_path" | cut -d' ' -f1)
-    echo -e "$boot_sha256 init_boot.img" > "${boot_path}.sha256"
+    echo "$boot_sha256  init_boot.img" > "${boot_path}.sha256"
 
     #### Upload ROM
     rom_output=$("$gofile_script" "$rom_path" 2>&1) \
