@@ -216,16 +216,16 @@ upload()
 # Build Environment Setup
 #----------------------------------#
 clear; echo "${CYAN}Setting up build environment...${RESET}"
-source build/envsetup.sh
-export BUILD_USERNAME=WhoFoss
+export BUILD_USERNAME=LineageOS
 export BUILD_HOSTNAME=LineageOS-23.2
 export SKIP_ABI_CHECKS=true
 export WITH_GMS=true
-print_header "Build environment ready"
 
 #----------------------------------#
 # Build
 #----------------------------------#
 echo -e "${RED}Starting build...${RESET}"
-brunch sapphire user || error_exit "Brunch failed"
-upload
+source build/envsetup.sh
+apply_all || error_exit apply_all || error_exit "Failed to apply LOSMG patches"
+#brunch sapphire user || error_exit "Brunch failed"
+#upload
