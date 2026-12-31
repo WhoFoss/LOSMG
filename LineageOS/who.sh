@@ -227,5 +227,5 @@ export WITH_GMS=true
 echo -e "${RED}Starting build...${RESET}"
 source build/envsetup.sh
 apply_all || error_exit apply_all || error_exit "Failed to apply LOSMG patches"
-#brunch sapphire user || error_exit "Brunch failed"
-#upload
+brunch sapphire user || error_exit "Brunch failed"
+upload
